@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cálculo de IHM</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1f3c6d">
+
+    <style>
+        * {
+            box-sizing: border-box; /* Impede que o input saia do layout */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .topbar {
+            height: 6px;
+            background: #1f3c6d;
+            border-radius: 10px 10px 0 0;
+            margin: -25px -25px 20px -25px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f3c6d;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #888;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .section {
+            font-weight: bold;
+            margin-top: 15px;
+            color: #444;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            margin: 8px 0 18px;
+            font-size: 16px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        /* Remove as setas de ajuste fino */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #e5e7eb;
+            color: #1f3c6d;
+            transition: all 0.2s;
+        }
+
+        button.active {
+            background-color: #1f3c6d !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(31, 60, 109, 0.3);
+        }
+
+        .result {
+            background: #eef3fb;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 25px;
+            border: 1px solid #dce4f2;
+        }
+
+        .result-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5c7499;
+            margin-bottom: 5px;
+        }
+
+        .result span {
+            display: block;
+            font-size: 36px;
+            font-weight: 800;
+            color: #1f3c6d;
+            transition: transform 0.1s;
+        }
+
+        .result span.update {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="topbar"></div>
+        <h1>Cálculo de IHM</h1>
+        <div class="sub">Setor de Embalagem</div>
+
+        <div class="section">Selecione o Material</div>
+        <div class="buttons">
+            <button id="btnPVC" onclick="setMaterial('PVC')">PVC</button>
+            <button id="btnALU" class="active" onclick="setMaterial('ALU')">ALU-ALU</button>
+        </div>
+
+        <div class="section">Espessura (mm)</div>
+        <input id="esp" type="number" step="0.001" placeholder="Ex: 0.250">
+
+        <div class="section">Profundidade (mm)</div>
+        <input id="prof" type="number" step="0.01" placeholder="Ex: 5.00">
+
+        <div class="result">
+            <div class="result-label">IHM FINAL</div>
+            <span id="res">--</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    let material = "ALU";
+
+    function setMaterial(m){
+        material = m;
+        document.getElementById("btnPVC").classList.toggle("active", m === 'PVC');
+        document.getElementById("btnALU").classList.toggle("active", m === 'ALU');
+        calcular();
+    }
+
+    function calcular(){
+        let e = parseFloat(document.getElementById("esp").value) || 0;
+        let p = parseFloat(document.getElementById("prof").value) || 0;
+        
+        if(p === 0) {
+            document.getElementById("res").innerText = "--";
+            return;
+        }
+
+        let v;
+        if(material === "ALU"){
+            v = p * 1.03 + (e - 0.10);
+        } else {
+            let c = p * 0.07;
+            if(e < 0.25) c += 0.1;
+            if(e > 0.25) c -= 0.1;
+            v = p + c;
+        }
+
+        const el = document.getElementById("res");
+        el.innerText = v.toFixed(2) + " mm";
+        el.classList.add("update");
+        setTimeout(() => el.classList.remove("update"), 100);
+    }
+
+    document.querySelectorAll("input").forEach(i => {
+        i.addEventListener("input", calcular);
+    });
+
+    // Registro do Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js');
+    }
+</script>
+
+</body>
+</html>
